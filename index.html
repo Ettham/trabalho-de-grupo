@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="./style.css">
+  <title>Xbox - Mockup</title>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">X</div>
+      <div>
+        <div style="font-weight:700">Xbox Mock</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Loja e jogos — exemplo</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#">Games</a>
+      <a href="#">Xbox Game Pass</a>
+      <a href="#">Consoles</a>
+      <a href="#">Acessórios</a>
+    </nav>
+    <div class="cta">
+      <div class="searchbar" style="min-width:220px">
+        <input id="search" placeholder="Buscar jogos, consoles..." />
+      </div>
+      <button class="btn">Entrar</button>
+      <button class="btn primary">Loja</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-left">
+        <h1>Jogos. Consoles. Experiência Xbox.</h1>
+        <p>Explore os últimos lançamentos, aproveite o Xbox Game Pass e encontre ofertas exclusivas. Este é um mockup simples de demonstração.</p>
+        <div class="hero-actions">
+          <button class="btn primary">Assinar Game Pass</button>
+          <button class="btn">Explorar jogos</button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <img src="https://images.unsplash.com/photo-1606813902848-7c0d9d8b5f2e?w=900&q=80" alt="Console"/>
+        <div style="display:flex;justify-content:space-between;padding-top:10px">
+          <div>
+            <div style="font-weight:700">Xbox Series Mock</div>
+            <div style="color:var(--muted);font-size:13px">Edição especial — mockup</div>
+          </div>
+          <div style="text-align:right">
+            <div style="color:var(--muted);font-size:13px">A partir de</div>
+            <div style="font-weight:800;color:var(--accent)">R$ 2.999</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="catalog">
+      <!-- cards injected by JS -->
+    </section>
+  </main>
+
+  <footer>
+    <div>© Mock Xbox — Demo</div>
+    <div style="color:var(--muted)">Privacidade • Termos • Suporte</div>
+  </footer>
+
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <img id="modalImg" src="" alt="Detalhe do jogo" />
+      <h3 id="modalTitle" style="margin-top:12px">Título do jogo</h3>
+      <p id="modalDesc" style="color:var(--muted)">Descrição curta do jogo aqui.</p>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn primary">Comprar</button>
+        <button class="btn" id="closeModal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const games = [
+      {id:1,title:'Aventura Espacial',desc:'RPG de ação em mundos abertos',img:'https://images.unsplash.com/photo-1606201561656-0b1f2a9c4fda?w=900&q=80',price:'R$ 249'},
+      {id:2,title:'Corrida Futurista',desc:'Velocidade e personalização',img:'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=900&q=80',price:'R$ 199'},
+      {id:3,title:'FPS Tático',desc:'Competitivo e imersivo',img:'https://images.unsplash.com/photo-1582719478250-3c5b9f7b0a64?w=900&q=80',price:'R$ 179'},
+      {id:4,title:'Estratégia Épica',desc:'Conquiste reinos e lide com diplomacia',img:'https://images.unsplash.com/photo-1507878866276-a947ef722fee?w=900&q=80',price:'R$ 129'},
+      {id:5,title:'Plataforma Indie',desc:'Belleza artística e jogabilidade única',img:'https://images.unsplash.com/photo-1485841890310-6a055c88698a?w=900&q=80',price:'R$ 49'},
+      {id:6,title:'Simulador de Esportes',desc:'Realismo e modos online',img:'https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?w=900&q=80',price:'R$ 219'}
+    ];
+
+    const catalog = document.getElementById('catalog');
+    function render(){
+      catalog.innerHTML='';
+      games.forEach(g=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `\n          <img src="${g.img}" alt="${g.title}"/>\n          <div class="info">\n            <h3>${g.title}</h3>\n            <p>${g.desc}</p>\n            <div class="price">${g.price}</div>\n          </div>\n        `;
+        card.addEventListener('click', ()=>openModal(g));
+        catalog.appendChild(card);
+      })
+    }
+
+    function openModal(g){
+      document.getElementById('modalImg').src = g.img;
+      document.getElementById('modalTitle').textContent = g.title;
+      document.getElementById('modalDesc').textContent = g.desc;
+      document.getElementById('modal').classList.add('open');
+    }
+    document.getElementById('closeModal').addEventListener('click', ()=>document.getElementById('modal').classList.remove('open'));
+    document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target===document.getElementById('modal')) document.getElementById('modal').classList.remove('open') });
+
+    // simple search
+    document.getElementById('search').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase();
+      const filtered = games.filter(g=> g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q));
+      catalog.innerHTML=''; filtered.forEach(g=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `\n          <img src="${g.img}" alt="${g.title}"/>\n          <div class="info">\n            <h3>${g.title}</h3>\n            <p>${g.desc}</p>\n            <div class="price">${g.price}</div>\n          </div>\n        `;
+        card.addEventListener('click', ()=>openModal(g));
+        catalog.appendChild(card);
+      })
+    })
+
+    render();
+  </script>
+</body>
+</html>
